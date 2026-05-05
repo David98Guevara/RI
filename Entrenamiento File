@@ -1,1 +1,648 @@
-{"metadata":{"kernelspec":{"language":"python","display_name":"Python 3","name":"python3"},"language_info":{"name":"python","version":"3.12.12","mimetype":"text/x-python","codemirror_mode":{"name":"ipython","version":3},"pygments_lexer":"ipython3","nbconvert_exporter":"python","file_extension":".py"},"kaggle":{"accelerator":"none","dataSources":[{"sourceType":"datasetVersion","sourceId":2879186,"datasetId":826163,"databundleVersionId":2926173}],"dockerImageVersionId":31328,"isInternetEnabled":false,"language":"python","sourceType":"notebook","isGpuEnabled":false}},"nbformat_minor":4,"nbformat":4,"cells":[{"cell_type":"code","source":"# This Python 3 environment comes with many helpful analytics libraries installed\n# It is defined by the kaggle/python Docker image: https://github.com/kaggle/docker-python\n# For example, here's several helpful packages to load\n\nimport numpy as np # linear algebra\nimport pandas as pd # data processing, CSV file I/O (e.g. pd.read_csv)\n\n# Input data files are available in the read-only \"../input/\" directory\n# For example, running this (by clicking run or pressing Shift+Enter) will list all files under the input directory\n\nimport os\nfor dirname, _, filenames in os.walk('/kaggle/input'):\n    for filename in filenames:\n        print(os.path.join(dirname, filename))\n\n# You can write up to 20GB to the current directory (/kaggle/working/) that gets preserved as output when you create a version using \"Save & Run All\" \n# You can also write temporary files to /kaggle/temp/, but they won't be saved outside of the current session","metadata":{"_uuid":"8f2839f25d086af736a60e9eeb907d3b93b6e0e5","_cell_guid":"b1076dfc-b9ad-4769-8c92-a6c4dae69d19","trusted":true,"execution":{"iopub.status.busy":"2026-05-05T02:26:22.573242Z","iopub.execute_input":"2026-05-05T02:26:22.573530Z","iopub.status.idle":"2026-05-05T02:26:23.829680Z","shell.execute_reply.started":"2026-05-05T02:26:22.573499Z","shell.execute_reply":"2026-05-05T02:26:23.828419Z"}},"outputs":[],"execution_count":null},{"cell_type":"markdown","source":"# Ejercicio de practica de machine learning\nAnalitica descriptiva del DataSet Titanic","metadata":{}},{"cell_type":"code","source":"file = \"/kaggle/input/datasets/brendan45774/test-file/tested.csv\"\ndf = pd.read_csv(file)","metadata":{"trusted":true,"execution":{"iopub.status.busy":"2026-05-05T02:27:30.935333Z","iopub.execute_input":"2026-05-05T02:27:30.936013Z","iopub.status.idle":"2026-05-05T02:27:30.965169Z","shell.execute_reply.started":"2026-05-05T02:27:30.935960Z","shell.execute_reply":"2026-05-05T02:27:30.963553Z"}},"outputs":[],"execution_count":null},{"cell_type":"code","source":"df","metadata":{"trusted":true,"execution":{"iopub.status.busy":"2026-05-05T02:27:38.732708Z","iopub.execute_input":"2026-05-05T02:27:38.733163Z","iopub.status.idle":"2026-05-05T02:27:38.776327Z","shell.execute_reply.started":"2026-05-05T02:27:38.733127Z","shell.execute_reply":"2026-05-05T02:27:38.775238Z"}},"outputs":[],"execution_count":null},{"cell_type":"markdown","source":"# cuantos vivieron","metadata":{}},{"cell_type":"code","source":"len(df[df ['Survived']==1])","metadata":{"trusted":true,"execution":{"iopub.status.busy":"2026-05-05T02:29:35.943934Z","iopub.execute_input":"2026-05-05T02:29:35.944256Z","iopub.status.idle":"2026-05-05T02:29:35.952245Z","shell.execute_reply.started":"2026-05-05T02:29:35.944226Z","shell.execute_reply":"2026-05-05T02:29:35.950908Z"}},"outputs":[],"execution_count":null},{"cell_type":"markdown","source":"# Cuantos son hombres y cuantas mujeres","metadata":{}},{"cell_type":"code","source":"print(len(df[df['Sex']=='male']), 'hombres')\nprint(len(df[df['Sex']=='female']), 'mujeres')","metadata":{"trusted":true,"execution":{"iopub.status.busy":"2026-05-05T02:34:47.697852Z","iopub.execute_input":"2026-05-05T02:34:47.699092Z","iopub.status.idle":"2026-05-05T02:34:47.705921Z","shell.execute_reply.started":"2026-05-05T02:34:47.699025Z","shell.execute_reply":"2026-05-05T02:34:47.704917Z"}},"outputs":[],"execution_count":null},{"cell_type":"code","source":"df_surv = df[df['Survived']==1]\nprint(len(df_surv[df_surv['Sex']=='male']), 'hombres')\nprint(len(df_surv[df_surv['Sex']=='female']), 'mujeres')","metadata":{"trusted":true,"execution":{"iopub.status.busy":"2026-05-05T02:34:53.774667Z","iopub.execute_input":"2026-05-05T02:34:53.774996Z","iopub.status.idle":"2026-05-05T02:34:53.782436Z","shell.execute_reply.started":"2026-05-05T02:34:53.774968Z","shell.execute_reply":"2026-05-05T02:34:53.781540Z"}},"outputs":[],"execution_count":null},{"cell_type":"markdown","source":"# Hist","metadata":{}},{"cell_type":"code","source":"df_surv['Pclass'].hist(bins=5)","metadata":{"trusted":true,"execution":{"iopub.status.busy":"2026-05-05T02:38:46.476857Z","iopub.execute_input":"2026-05-05T02:38:46.477215Z","iopub.status.idle":"2026-05-05T02:38:46.635391Z","shell.execute_reply.started":"2026-05-05T02:38:46.477184Z","shell.execute_reply":"2026-05-05T02:38:46.634524Z"}},"outputs":[],"execution_count":null},{"cell_type":"code","source":"","metadata":{"trusted":true},"outputs":[],"execution_count":null}]}
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "ae6b4081",
+   "metadata": {
+    "_cell_guid": "b1076dfc-b9ad-4769-8c92-a6c4dae69d19",
+    "_uuid": "8f2839f25d086af736a60e9eeb907d3b93b6e0e5",
+    "execution": {
+     "iopub.execute_input": "2026-05-05T02:53:28.191544Z",
+     "iopub.status.busy": "2026-05-05T02:53:28.191216Z",
+     "iopub.status.idle": "2026-05-05T02:53:29.275307Z",
+     "shell.execute_reply": "2026-05-05T02:53:29.274303Z"
+    },
+    "papermill": {
+     "duration": 1.090919,
+     "end_time": "2026-05-05T02:53:29.277674+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:28.186755+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "/kaggle/input/datasets/brendan45774/test-file/tested.csv\n"
+     ]
+    }
+   ],
+   "source": [
+    "# This Python 3 environment comes with many helpful analytics libraries installed\n",
+    "# It is defined by the kaggle/python Docker image: https://github.com/kaggle/docker-python\n",
+    "# For example, here's several helpful packages to load\n",
+    "\n",
+    "import numpy as np # linear algebra\n",
+    "import pandas as pd # data processing, CSV file I/O (e.g. pd.read_csv)\n",
+    "\n",
+    "# Input data files are available in the read-only \"../input/\" directory\n",
+    "# For example, running this (by clicking run or pressing Shift+Enter) will list all files under the input directory\n",
+    "\n",
+    "import os\n",
+    "for dirname, _, filenames in os.walk('/kaggle/input'):\n",
+    "    for filename in filenames:\n",
+    "        print(os.path.join(dirname, filename))\n",
+    "\n",
+    "# You can write up to 20GB to the current directory (/kaggle/working/) that gets preserved as output when you create a version using \"Save & Run All\" \n",
+    "# You can also write temporary files to /kaggle/temp/, but they won't be saved outside of the current session"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "efd0c29e",
+   "metadata": {
+    "papermill": {
+     "duration": 0.002203,
+     "end_time": "2026-05-05T02:53:29.282481+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.280278+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# Ejercicio de practica de machine learning\n",
+    "Analitica descriptiva del DataSet Titanic"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "0ca20c93",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-05-05T02:53:29.288791Z",
+     "iopub.status.busy": "2026-05-05T02:53:29.288382Z",
+     "iopub.status.idle": "2026-05-05T02:53:29.317874Z",
+     "shell.execute_reply": "2026-05-05T02:53:29.316971Z"
+    },
+    "papermill": {
+     "duration": 0.035049,
+     "end_time": "2026-05-05T02:53:29.319914+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.284865+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "file = \"/kaggle/input/datasets/brendan45774/test-file/tested.csv\"\n",
+    "df = pd.read_csv(file)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "9c497ac6",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-05-05T02:53:29.325768Z",
+     "iopub.status.busy": "2026-05-05T02:53:29.325467Z",
+     "iopub.status.idle": "2026-05-05T02:53:29.368140Z",
+     "shell.execute_reply": "2026-05-05T02:53:29.367212Z"
+    },
+    "papermill": {
+     "duration": 0.047967,
+     "end_time": "2026-05-05T02:53:29.370149+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.322182+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>PassengerId</th>\n",
+       "      <th>Survived</th>\n",
+       "      <th>Pclass</th>\n",
+       "      <th>Name</th>\n",
+       "      <th>Sex</th>\n",
+       "      <th>Age</th>\n",
+       "      <th>SibSp</th>\n",
+       "      <th>Parch</th>\n",
+       "      <th>Ticket</th>\n",
+       "      <th>Fare</th>\n",
+       "      <th>Cabin</th>\n",
+       "      <th>Embarked</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>892</td>\n",
+       "      <td>0</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Kelly, Mr. James</td>\n",
+       "      <td>male</td>\n",
+       "      <td>34.5</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>330911</td>\n",
+       "      <td>7.8292</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>Q</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>893</td>\n",
+       "      <td>1</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Wilkes, Mrs. James (Ellen Needs)</td>\n",
+       "      <td>female</td>\n",
+       "      <td>47.0</td>\n",
+       "      <td>1</td>\n",
+       "      <td>0</td>\n",
+       "      <td>363272</td>\n",
+       "      <td>7.0000</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>S</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>894</td>\n",
+       "      <td>0</td>\n",
+       "      <td>2</td>\n",
+       "      <td>Myles, Mr. Thomas Francis</td>\n",
+       "      <td>male</td>\n",
+       "      <td>62.0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>240276</td>\n",
+       "      <td>9.6875</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>Q</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>895</td>\n",
+       "      <td>0</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Wirz, Mr. Albert</td>\n",
+       "      <td>male</td>\n",
+       "      <td>27.0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>315154</td>\n",
+       "      <td>8.6625</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>S</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>896</td>\n",
+       "      <td>1</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Hirvonen, Mrs. Alexander (Helga E Lindqvist)</td>\n",
+       "      <td>female</td>\n",
+       "      <td>22.0</td>\n",
+       "      <td>1</td>\n",
+       "      <td>1</td>\n",
+       "      <td>3101298</td>\n",
+       "      <td>12.2875</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>S</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>...</th>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "      <td>...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>413</th>\n",
+       "      <td>1305</td>\n",
+       "      <td>0</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Spector, Mr. Woolf</td>\n",
+       "      <td>male</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>A.5. 3236</td>\n",
+       "      <td>8.0500</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>S</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>414</th>\n",
+       "      <td>1306</td>\n",
+       "      <td>1</td>\n",
+       "      <td>1</td>\n",
+       "      <td>Oliva y Ocana, Dona. Fermina</td>\n",
+       "      <td>female</td>\n",
+       "      <td>39.0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>PC 17758</td>\n",
+       "      <td>108.9000</td>\n",
+       "      <td>C105</td>\n",
+       "      <td>C</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>415</th>\n",
+       "      <td>1307</td>\n",
+       "      <td>0</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Saether, Mr. Simon Sivertsen</td>\n",
+       "      <td>male</td>\n",
+       "      <td>38.5</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>SOTON/O.Q. 3101262</td>\n",
+       "      <td>7.2500</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>S</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>416</th>\n",
+       "      <td>1308</td>\n",
+       "      <td>0</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Ware, Mr. Frederick</td>\n",
+       "      <td>male</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>359309</td>\n",
+       "      <td>8.0500</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>S</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>417</th>\n",
+       "      <td>1309</td>\n",
+       "      <td>0</td>\n",
+       "      <td>3</td>\n",
+       "      <td>Peter, Master. Michael J</td>\n",
+       "      <td>male</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>1</td>\n",
+       "      <td>1</td>\n",
+       "      <td>2668</td>\n",
+       "      <td>22.3583</td>\n",
+       "      <td>NaN</td>\n",
+       "      <td>C</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "<p>418 rows × 12 columns</p>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "     PassengerId  Survived  Pclass  \\\n",
+       "0            892         0       3   \n",
+       "1            893         1       3   \n",
+       "2            894         0       2   \n",
+       "3            895         0       3   \n",
+       "4            896         1       3   \n",
+       "..           ...       ...     ...   \n",
+       "413         1305         0       3   \n",
+       "414         1306         1       1   \n",
+       "415         1307         0       3   \n",
+       "416         1308         0       3   \n",
+       "417         1309         0       3   \n",
+       "\n",
+       "                                             Name     Sex   Age  SibSp  Parch  \\\n",
+       "0                                Kelly, Mr. James    male  34.5      0      0   \n",
+       "1                Wilkes, Mrs. James (Ellen Needs)  female  47.0      1      0   \n",
+       "2                       Myles, Mr. Thomas Francis    male  62.0      0      0   \n",
+       "3                                Wirz, Mr. Albert    male  27.0      0      0   \n",
+       "4    Hirvonen, Mrs. Alexander (Helga E Lindqvist)  female  22.0      1      1   \n",
+       "..                                            ...     ...   ...    ...    ...   \n",
+       "413                            Spector, Mr. Woolf    male   NaN      0      0   \n",
+       "414                  Oliva y Ocana, Dona. Fermina  female  39.0      0      0   \n",
+       "415                  Saether, Mr. Simon Sivertsen    male  38.5      0      0   \n",
+       "416                           Ware, Mr. Frederick    male   NaN      0      0   \n",
+       "417                      Peter, Master. Michael J    male   NaN      1      1   \n",
+       "\n",
+       "                 Ticket      Fare Cabin Embarked  \n",
+       "0                330911    7.8292   NaN        Q  \n",
+       "1                363272    7.0000   NaN        S  \n",
+       "2                240276    9.6875   NaN        Q  \n",
+       "3                315154    8.6625   NaN        S  \n",
+       "4               3101298   12.2875   NaN        S  \n",
+       "..                  ...       ...   ...      ...  \n",
+       "413           A.5. 3236    8.0500   NaN        S  \n",
+       "414            PC 17758  108.9000  C105        C  \n",
+       "415  SOTON/O.Q. 3101262    7.2500   NaN        S  \n",
+       "416              359309    8.0500   NaN        S  \n",
+       "417                2668   22.3583   NaN        C  \n",
+       "\n",
+       "[418 rows x 12 columns]"
+      ]
+     },
+     "execution_count": 3,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "df"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a47f4a4e",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00243,
+     "end_time": "2026-05-05T02:53:29.375447+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.373017+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# cuantos vivieron"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "f3133c0d",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-05-05T02:53:29.382725Z",
+     "iopub.status.busy": "2026-05-05T02:53:29.381560Z",
+     "iopub.status.idle": "2026-05-05T02:53:29.389806Z",
+     "shell.execute_reply": "2026-05-05T02:53:29.388833Z"
+    },
+    "papermill": {
+     "duration": 0.013667,
+     "end_time": "2026-05-05T02:53:29.391601+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.377934+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "152"
+      ]
+     },
+     "execution_count": 4,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "len(df[df ['Survived']==1])"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "62d9f4b0",
+   "metadata": {
+    "papermill": {
+     "duration": 0.003452,
+     "end_time": "2026-05-05T02:53:29.398033+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.394581+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# Cuantos son hombres y cuantas mujeres"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "abf0ce65",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-05-05T02:53:29.405723Z",
+     "iopub.status.busy": "2026-05-05T02:53:29.405402Z",
+     "iopub.status.idle": "2026-05-05T02:53:29.412293Z",
+     "shell.execute_reply": "2026-05-05T02:53:29.411438Z"
+    },
+    "papermill": {
+     "duration": 0.012764,
+     "end_time": "2026-05-05T02:53:29.414174+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.401410+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "266 hombres\n",
+      "152 mujeres\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(len(df[df['Sex']=='male']), 'hombres')\n",
+    "print(len(df[df['Sex']=='female']), 'mujeres')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "8a75793e",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-05-05T02:53:29.421187Z",
+     "iopub.status.busy": "2026-05-05T02:53:29.420595Z",
+     "iopub.status.idle": "2026-05-05T02:53:29.427435Z",
+     "shell.execute_reply": "2026-05-05T02:53:29.426462Z"
+    },
+    "papermill": {
+     "duration": 0.012486,
+     "end_time": "2026-05-05T02:53:29.429342+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.416856+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "0 hombres\n",
+      "152 mujeres\n"
+     ]
+    }
+   ],
+   "source": [
+    "df_surv = df[df['Survived']==1]\n",
+    "print(len(df_surv[df_surv['Sex']=='male']), 'hombres')\n",
+    "print(len(df_surv[df_surv['Sex']=='female']), 'mujeres')"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "2a6bf44d",
+   "metadata": {
+    "papermill": {
+     "duration": 0.00261,
+     "end_time": "2026-05-05T02:53:29.434818+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.432208+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "source": [
+    "# Hist"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "0742682a",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2026-05-05T02:53:29.442170Z",
+     "iopub.status.busy": "2026-05-05T02:53:29.441696Z",
+     "iopub.status.idle": "2026-05-05T02:53:29.749028Z",
+     "shell.execute_reply": "2026-05-05T02:53:29.748235Z"
+    },
+    "papermill": {
+     "duration": 0.313278,
+     "end_time": "2026-05-05T02:53:29.750836+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.437558+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "<Axes: >"
+      ]
+     },
+     "execution_count": 7,
+     "metadata": {},
+     "output_type": "execute_result"
+    },
+    {
+     "data": {
+      "image/png": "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\n",
+      "text/plain": [
+       "<Figure size 640x480 with 1 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "df_surv['Pclass'].hist(bins=5)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "20204c80",
+   "metadata": {
+    "papermill": {
+     "duration": 0.002923,
+     "end_time": "2026-05-05T02:53:29.756815+00:00",
+     "exception": false,
+     "start_time": "2026-05-05T02:53:29.753892+00:00",
+     "status": "completed"
+    },
+    "tags": []
+   },
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kaggle": {
+   "accelerator": "none",
+   "dataSources": [
+    {
+     "databundleVersionId": 2926173,
+     "datasetId": 826163,
+     "sourceId": 2879186,
+     "sourceType": "datasetVersion"
+    }
+   ],
+   "dockerImageVersionId": 31328,
+   "isGpuEnabled": false,
+   "isInternetEnabled": false,
+   "language": "python",
+   "sourceType": "notebook"
+  },
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.12"
+  },
+  "papermill": {
+   "default_parameters": {},
+   "duration": 5.311335,
+   "end_time": "2026-05-05T02:53:30.279475+00:00",
+   "environment_variables": {},
+   "exception": null,
+   "input_path": "__notebook__.ipynb",
+   "output_path": "__notebook__.ipynb",
+   "parameters": {},
+   "start_time": "2026-05-05T02:53:24.968140+00:00",
+   "version": "2.7.0"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
